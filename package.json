@@ -1,0 +1,47 @@
+{
+  "name": "gpt_version",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "db:touch:dev": "node scripts/touch-sqlite.mjs prisma/dev.db",
+    "db:touch:test": "node scripts/touch-sqlite.mjs prisma/test.db",
+    "db:seed:dev": "tsx scripts/seed-demo.ts",
+    "db:setup:dev": "npm run db:touch:dev && prisma migrate deploy && prisma generate && npm run db:seed:dev",
+    "db:migrate": "npm run db:touch:dev && prisma migrate dev",
+    "db:reset:test": "npm run db:touch:test && cross-env DATABASE_URL=\"file:./test.db\" prisma migrate reset --force --skip-seed",
+    "predev": "npm run db:setup:dev",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "npm run db:reset:test && cross-env DATABASE_URL=\"file:./test.db\" LOG_FILE=\"artifacts/logs/test.jsonl\" vitest run",
+    "test:watch": "npm run db:reset:test && cross-env DATABASE_URL=\"file:./test.db\" LOG_FILE=\"artifacts/logs/test.jsonl\" vitest",
+    "test:ci": "npm run db:reset:test && cross-env DATABASE_URL=\"file:./test.db\" LOG_FILE=\"artifacts/logs/test.jsonl\" vitest run --reporter=json --outputFile artifacts/logs/vitest-report.json",
+    "logs:export": "tsx scripts/export-logs.ts",
+    "docs:merge": "tsx scripts/merge-semester-docs.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.2",
+    "bcryptjs": "^3.0.3",
+    "next": "16.1.1",
+    "pino": "^10.1.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "zod": "^4.3.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "cross-env": "^10.1.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.1.1",
+    "prisma": "^6.19.2",
+    "tailwindcss": "^4",
+    "tsx": "^4.21.0",
+    "typescript": "^5",
+    "vitest": "^4.0.17"
+  }
+}

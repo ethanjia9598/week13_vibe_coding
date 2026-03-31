@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  username     String    @unique
+  displayName  String
+  bio          String?
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  posts     Post[]
+  sessions  Session[]
+  likes     Like[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Post {
+  id            String   @id @default(cuid())
+  authorId      String
+  content       String
+  imagePath     String?
+  replyToPostId String?
+  createdAt     DateTime @default(now())
+
+  author      User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  replyToPost  Post?  @relation("PostReplies", fields: [replyToPostId], references: [id], onDelete: Cascade)
+  replies      Post[] @relation("PostReplies")
+  likes        Like[]
+
+  @@index([createdAt, id])
+  @@index([authorId, createdAt, id])
+  @@index([replyToPostId, createdAt, id])
+}
+
+model Like {
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([postId])
+}
+
